@@ -27,7 +27,7 @@
     "typescript": "^6.0.3"
   },
   "lint-staged": {
-    "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}": "oxlint",
+    "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}": "oxlint --no-error-on-unmatched-pattern",
     "*": "oxfmt --no-error-on-unmatched-pattern"
   },
   "engines": {
