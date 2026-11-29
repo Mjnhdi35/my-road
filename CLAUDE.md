@@ -4,6 +4,9 @@ Monorepo on npm workspaces, built incrementally toward self-hosted operation on 
 
 - `apps/server`: NestJS 12 API (Express, ESM, Vitest).
 - `apps/web`: Next.js 16 and React 19 frontend (App Router, Tailwind 4).
+- `infra/`: Docker Compose stack for local development only (MySQL 9.7 LTS, Adminer 6). Decisions and usage are in `infra/README.md`.
+
+Node.js 26 (LTS) is required (`.nvmrc`, `engines`).
 
 Each app's `CLAUDE.md` loads when you work in that app and holds framework guidance only. Agent conduct and Git rules are defined here and nowhere else.
 
@@ -27,13 +30,16 @@ Run from the repository root. There is one root `package-lock.json` and dependen
 - Typecheck: `npx tsc --noEmit -p apps/server` and `npx tsc --noEmit -p apps/web`
 - Server tests: `npm test -w server` (unit), `npm run test:e2e -w server` (e2e)
 - Server build: `npm run build -w server`
+- Dev database: `docker compose -f infra/compose.yaml --env-file infra/.env up -d` (copy `infra/.env.example` first); `ps` to check health, `down` to stop
 
 ## Gotchas
 
-- oxfmt is the only formatter. `npm run format:check` already fails on most existing files, so format only the files you change and never reformat the whole repository. Do not run `npm run format -w server`: it is leftover Prettier and conflicts with oxfmt.
+- oxfmt is the only formatter. `npm run format:check` still fails on the scaffold sources in `apps/server` and on `apps/web/app/layout.tsx`, so format only the files you change and never reformat the whole repository.
+- Line endings are LF everywhere (root `.gitattributes`). A checkout made before it existed may hold CRLF files that oxfmt flags; re-checkout unmodified files to fix them.
 - Root `npm run lint` does not pass `--type-aware`, so rules such as `typescript/no-floating-promises` run only through `npm run lint -w server`.
 - `apps/web` has no tests yet.
 - oxlint and oxfmt ignore `.claude/`.
+- `.claude/settings.json` runs `.claude/hooks/format-file.mjs` after every Write or Edit, which formats the whole file with oxfmt. Its deny rules block reading or editing `.env` files, editing the vendor `nestjs*` skills, pushing to `main`, force pushes and `--no-verify`.
 
 ## Verification
 
